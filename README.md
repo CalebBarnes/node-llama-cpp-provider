@@ -1,8 +1,17 @@
-# node-llama-cpp AI SDK Provider
+# 🌟 Node-Llama-CPP AI SDK Provider
 
 A fully-featured **[Vercel AI SDK](https://sdk.vercel.ai/)** provider for **[node-llama-cpp](https://node-llama-cpp.withcat.ai/)**, enabling you to run local LLMs with the Vercel AI SDK's ergonomic API.
 
 ## ✨ Features
+
+- **Auto-initializing**: No manual setup required.
+- **Full AI SDK Integration**: Works seamlessly with `generateText`, `streamText`, and more.
+- **Multi-Step Tool Calling**: Complete support for tools with automatic execution.
+- **Reasoning Support**: Separate thinking from final answers for reasoning models.
+- **Streaming & Non-Streaming**: Both modes fully supported.
+- **GPU Acceleration**: Optional GPU layers for faster inference.
+- **OpenAI-Compatible API**: Drop-in replacement for OpenAI API.
+- **TypeScript**: Fully typed for great DX.
 
 - 🚀 **Auto-initializing** - No manual setup required
 - 🔧 **Full AI SDK Integration** - Works seamlessly with `generateText`, `streamText`, and more
@@ -23,15 +32,15 @@ import { createNodeLlamaCppProvider } from "./provider.js";
 import { generateText } from "ai";
 
 // Create provider - auto-initializes on first use
-const provider = createNodeLlamaCppProvider({
-    modelPath: "hf:username/model-name/model-file.gguf", // path to a hugging face model
+const model = llama(
+    model: "hf:username/model-name/model-file.gguf", // path to a hugging face model
     modelId: "my-model",
     contextSize: 8096,
 });
 
 // Generate text
 const { text } = await generateText({
-    model: provider.chat(),
+    model,
     prompt: "Explain quantum computing in simple terms",
 });
 
@@ -44,7 +53,7 @@ console.log(text);
 import { streamText } from "ai";
 
 const { textStream } = streamText({
-    model: provider.chat(),
+    model,
     prompt: "Write a haiku about programming",
 });
 
@@ -72,7 +81,7 @@ const weatherTool = tool({
 });
 
 const { text } = await generateText({
-    model: provider.chat(),
+    model,
     prompt: "What's the weather in San Francisco?",
     tools: { weatherTool },
     stopWhen: stepCountIs(5), // Allow up to 5 steps
@@ -88,7 +97,7 @@ console.log(text);
 import { streamText } from "ai";
 
 const { fullStream } = streamText({
-    model: provider.chat(),
+    model,
     prompt: "Solve: If a train leaves at 2pm going 60mph...",
 });
 
@@ -109,7 +118,7 @@ for await (const chunk of fullStream) {
 ```typescript
 createNodeLlamaCppProvider({
     // Required: Path to GGUF model (supports HuggingFace)
-    modelPath: "hf:username/repo/file.gguf",
+    model: "hf:username/repo/file.gguf",
 
     // Required: Model identifier for AI SDK
     modelId: "my-model",
@@ -131,16 +140,16 @@ You can use any GGUF model from HuggingFace:
 
 ```typescript
 // Mistral 7B
-modelPath: "hf:TheBloke/Mistral-7B-Instruct-v0.2-GGUF/mistral-7b-instruct-v0.2.Q4_K_M.gguf"
+model: "hf:TheBloke/Mistral-7B-Instruct-v0.2-GGUF/mistral-7b-instruct-v0.2.Q4_K_M.gguf"
 
 // Llama 3
-modelPath: "hf:QuantFactory/Meta-Llama-3-8B-Instruct-GGUF/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf"
+model: "hf:QuantFactory/Meta-Llama-3-8B-Instruct-GGUF/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf"
 
 // Qwen 2.5
-modelPath: "hf:Qwen/Qwen2.5-7B-Instruct-GGUF/qwen2.5-7b-instruct-q4_k_m.gguf"
+model: "hf:Qwen/Qwen2.5-7B-Instruct-GGUF/qwen2.5-7b-instruct-q4_k_m.gguf"
 
 // DeepSeek R1 (reasoning model)
-modelPath: "hf:deepseek-ai/DeepSeek-R1-Distill-Qwen-7B-GGUF/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf"
+model: "hf:deepseek-ai/DeepSeek-R1-Distill-Qwen-7B-GGUF/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf"
 ```
 
 ## 🛠️ Tool Calling
@@ -181,7 +190,7 @@ const getCurrentWeather = tool({
 });
 
 const { text, steps } = await generateText({
-    model: provider.chat(),
+    model,
     prompt: "What's the weather like in Tokyo and should I bring an umbrella?",
     tools: { getCurrentWeather },
     stopWhen: stepCountIs(5),
@@ -239,11 +248,11 @@ src/
 The provider automatically reuses the same model session across calls for efficiency:
 
 ```typescript
-const provider = createNodeLlamaCppProvider({...});
+const model = llama(...});
 
 // These share the same underlying session
-await generateText({ model: provider.chat(), prompt: "Hello" });
-await generateText({ model: provider.chat(), prompt: "How are you?" });
+await generateText({ model, prompt: "Hello" });
+await generateText({ model, prompt: "How are you?" });
 ```
 
 ### GPU Acceleration
@@ -251,8 +260,8 @@ await generateText({ model: provider.chat(), prompt: "How are you?" });
 Offload layers to GPU for faster inference:
 
 ```typescript
-const provider = createNodeLlamaCppProvider({
-    modelPath: "...",
+const model = llama(
+    model: "...",
     modelId: "my-model",
     gpuLayers: 32, // Offload 32 layers to GPU
 });
@@ -264,7 +273,7 @@ For models that output thinking process (like DeepSeek R1, QwQ):
 
 ```typescript
 const { fullStream } = streamText({
-    model: provider.chat(),
+    model,
     prompt: "Solve this complex problem...",
 });
 
